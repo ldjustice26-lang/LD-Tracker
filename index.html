@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Document Tracking System</title>
+
+<style>
+body {
+  font-family: Century Schoolbook, times new roman;
+  background: #f0ffdf;
+  margin: 2;
+}
+
+/* LOGIN */
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.login-box {
+  background: blue;
+  padding: 30px;
+  width: 320px;
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(0,0,0,.1);
+  text-align: center;
+}
+
+/* APP */
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+  display: none;
+}
+
+.card {
+  background: green;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 6px;
+  box-shadow: 0 0 8px rgba(0,0,0,.1);
+}
+
+input, select, textarea, button {
+  width: 100%;
+  padding: 8px;
+  margin-top: 8px;
+}
+
+button {
+  color: green;
+  border: none;
+  cursor: pointer;
+}
+
+.login-btn { background: #2D3C59; }
+.add-btn { background: #28a745; }
+.logout-btn { background: #dc3545; margin-bottom: 10px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 6px;
+}
+
+th {
+  background: #f0f0f0;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginSection" class="center">
+  <div class="login-box">
+    <h2>🔐 Login</h2>
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <button class="login-btn" onclick="login()">Login</button>
+    <p id="error" style="color:red;"></p>
+  </div>
+</div>
+
+<!-- SYSTEM -->
+<div id="appSection" class="container">
+
+<h1>📁 Document Tracking System</h1>
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+<form id="caseForm" class="card">
+
+<input name="title" placeholder="Case Title" required>
+<input name="petitioner" placeholder="Name of Petitioner" required>
+<input name="location" placeholder="Location" required>
+<input name="lotNumber" placeholder="Lot No." required>
+<input name="area" placeholder="area (sqm / hectares)">
+<input name="lio" placeholder="Assigned LIO">
+<input name="orderInvestigation" placeholder="Order of Investigation">
+
+<select name="lawyer" required>
+  <option value="">Assigned Lawyer</option>
+  <option>Lawyer 1</option>
+  <option>Lawyer 2</option>
+  <option>Lawyer 3</option>
+  <option>Lawyer 4</option>
+  <option>Lawyer 5</option>
+  <option>Lawyer 6</option>
+  <option>Lawyer 7</option>
+</select>
+
+<input name="result" placeholder="Result (For Reversion or not?)">
+<input name="statusMO" placeholder="Status of MO">
+
+<select name="draft" required>
+  <option value="">Status of Draft Pleadings</option>
+  <option>Not Started</option>
+  <option>Drafting</option>
+  <option>Completed</option>
+</select>
+<textarea name="groundReversion" placeholder="Ground for Reversion"></textarea>
+  <input type="file" name="file"/>
+
+<button class="add-btn">Add Case</button>
+</form>
+
+
+<div id="lawyerSections"</div>
+
+<script>
+const loginSection = document.getElementById("loginSection");
+const appSection = document.getElementById("appSection");
+
+if (localStorage.getItem("loggedIn") === "true") showApp();
+
+function login() {
+  if (username.value === "admin" && password.value === "legaldivision") {
+    localStorage.setItem("loggedIn", "true");
+    showApp();
+  } else {
+    error.innerText = "Invalid login!";
+  }
+}
+
+function logout() {
+  localStorage.removeItem("loggedIn");
+  location.reload();
+}
+
+function showApp() {
+  loginSection.style.display = "none";
+  appSection.style.display = "block";
+}
+
+const lawyers = [
+  "Lawyer 1",
+  "Lawyer 2",
+  "Lawyer 3",
+  "Lawyer 4",
+  "Lawyer 5",
+  "Lawyer 6",
+  "Lawyer 7"
+];
+
+const lawyerSections = document.getElementById("lawyerSections");
+
+/* Create a table for each lawyer */
+lawyers.forEach(lawyer => {
+  lawyerSections.innerHTML += `
+    <div class="card">
+      <h3>⚖️ ${lawyer}</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Assigned Lawyer</th>
+            <th>Case Title</th>
+            <th>Petitioner</th>
+            <th>Location</th>
+            <th>Lot No.</th>
+            <th>Area</th>
+            <th>Assigned LIO</th>
+            <th>Order of Investigation</th>
+            <th>Result</th>
+            <th>Status of MO</th>
+            <th>Status of Draft Pleadings</th>
+            <th>Ground for Reversion</th>
+            <th>file</th>
+          </tr>
+        </thead>
+        <tbody id="${lawyer.replace(" ", "")}"></tbody>
+      </table>
+    </div>
+  `;
+});
+
+const form = document.getElementById("caseForm");
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const d = new FormData(form);
+
+  const lawyer = d.get("lawyer").replace(" ", "");
+  const table = document.getElementById(lawyer);
+
+  table.innerHTML += `
+  <tr>
+    <td>${d.get("lawyer")}</td>
+    <td>${d.get("title")}</td>
+    <td>${d.get("petitioner")}</td>
+    <td>${d.get("location")}</td>
+    <td>${d.get("lotNumber")}</td>
+    <td>${d.get("area")}</td>
+    <td>${d.get("lio")}</td>
+    <td>${d.get("orderInvestigation")}</td>
+    <td>${d.get("result")}</td>
+    <td>${d.get("statusMO")}</td>
+    <td>${d.get("draft")}</td>
+    <td>${d.get("groundReversion")}</td>
+    <td>${d.get("file")}</td>
+  </tr>`;
+  
+  form.reset();
+});
+</script>
+
+</body>
+</html>
